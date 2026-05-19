@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunCoast Creative Labs | System Initialization</title>
+    <meta name="description" content="SunCoast Creative Labs is currently undergoing system initialization. Visit Daniel Gillis's Resume for our current operational capabilities.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Specific overrides for under construction */
+        #hero-construction {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--suncoast-orange);
+            color: var(--suncoast-orange);
+            font-family: var(--font-heading);
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            box-shadow: 0 0 10px rgba(255,123,0,0.2);
+            animation: pulse-orange 2s infinite;
+        }
+
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(255,123,0,0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255,123,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,123,0,0); }
+        }
+        
+        .construction-content {
+            z-index: 10;
+        }
+        
+        .terminal-text {
+            color: var(--solid-silver);
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+        
+        .terminal-text span {
+            color: var(--neon-logic);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Custom Cursor Effects -->
+    <div class="cursor-ring"></div>
+    <div class="cursor-dot"></div>
+
+    <section id="hero-construction">
+        <div class="hero-bg">
+            <div class="grid-overlay"></div>
+        </div>
+        
+        <div class="construction-content container">
+            <div class="hero-logo-wrapper animate-up">
+                <img src="SCCL_Orange_Logo.PNG" alt="SunCoast Creative Labs" style="height: 80px; margin: 0 auto; opacity: 0.9;">
+            </div>
+            
+            <div class="status-badge animate-up delay-1">System Initialization In Progress</div>
+            
+            <h1 class="title animate-up delay-1" style="font-size: clamp(2.5rem, 5vw, 4rem);">BUILDING THE PHYGITAL FRONTIER.</h1>
+            
+            <p class="terminal-text animate-up delay-2">
+                > Corporate mainframes currently offline for upgrading.<br>
+                > Accessing founder's operational file... <span>[GRANTED]</span>
+            </p>
+            
+            <div class="hero-buttons animate-up delay-3" style="justify-content: center;">
+                <a href="/resume/index.html" class="btn-primary hover-target">View Founder's Resume & Portfolio</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
