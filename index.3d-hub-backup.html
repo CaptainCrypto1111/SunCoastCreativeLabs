@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunCoast Creative Labs | 3D Interactive Hub</title>
+    <meta name="description" content="SunCoast Creative Labs is currently undergoing system initialization. Visit Daniel Gillis's Resume for our current operational capabilities.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Import maps polyfill -->
+    <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    
+    <!-- Interactive Lightning Cursor -->
+    <canvas id="lightning-cursor-canvas"></canvas>
+
+    <canvas id="webgl-canvas"></canvas>
+    
+    <div class="interactive-overlay" id="interactive-overlay">
+        <!-- The 6 buttons will be placed here -->
+        <a href="/resume/index.html" class="nav-node hover-target" id="node-resume">
+            <img src="assets/images/CyberDan.jpg" alt="Founder" class="node-image">
+            <div class="node-label">Founder Resume</div>
+        </a>
+        <a href="#" class="nav-node hover-target" id="node-lunacrats">
+            <img src="assets/images/PatchDesign2.JPG" alt="Lunacrats Patch" class="node-image">
+            <div class="node-label">Lunacrats</div>
+        </a>
+        <a href="gallery.html" class="nav-node hover-target" id="node-art">
+            <img src="assets/images/banana1.png" alt="Banana Art" class="node-image">
+            <div class="node-label">ART Gallery</div>
+        </a>
+        <a href="#" class="nav-node hover-target" id="node-wealth">
+            <img src="assets/images/ElderFuthark.png" alt="Runes" class="node-image">
+            <div class="node-label">WealthMakerEnergy</div>
+        </a>
+        <a href="#" class="nav-node hover-target" id="node-philosophy">
+            <img src="assets/images/Philosophy.jpg" alt="Philosophy" class="node-image">
+            <div class="node-label">Philosophy & White Papers</div>
+        </a>
+        <a href="#" class="nav-node hover-target" id="node-vangogh">
+            <img src="assets/images/VanGogh.png" alt="Van Gogh" class="node-image">
+            <div class="node-label">Van Gogh's Love Period</div>
+        </a>
+    </div>
+
+    <!-- 3D Scene Logic -->
+    <script type="module" src="scene.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
