@@ -3,98 +3,799 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SunCoast Creative Labs | System Initialization</title>
-    <meta name="description" content="SunCoast Creative Labs is currently undergoing system initialization. Visit Daniel Gillis's Resume for our current operational capabilities.">
+    <title>SunCoast Creative Labs | Software, Worlds & Blockchain Databending Art</title>
+    <meta name="description" content="SunCoast Creative Labs is developing software, worlds, new tech, and generative databending art ready for the blockchain. Building 3D SolMaps and Bitmaps to be explored.">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,700;0,800;1,400&display=swap" rel="stylesheet">
     
+    <!-- p5.js Generative Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+
+    <!-- Preloaded Full-Color ASCII Art Data (Works locally & cross-origin with zero CORS restrictions) -->
+    <script src="assets/ascii/ascii_art_data.js"></script>
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
-    
-    <style>
-        /* Specific overrides for under construction */
-        #hero-construction {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            position: relative;
-            padding: 0;
-            overflow: hidden;
-        }
-        
-        .status-badge {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--suncoast-orange);
-            color: var(--suncoast-orange);
-            font-family: var(--font-heading);
-            border-radius: 4px;
-            margin-bottom: 2rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            box-shadow: 0 0 10px rgba(255,123,0,0.2);
-            animation: pulse-orange 2s infinite;
-        }
 
-        @keyframes pulse-orange {
-            0% { box-shadow: 0 0 0 0 rgba(255,123,0,0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(255,123,0,0); }
-            100% { box-shadow: 0 0 0 0 rgba(255,123,0,0); }
+    <!-- Original ASCII Heartbeat & Multi-Color Glow (No Green or Monochromatic Tints) -->
+    <style>
+        .ascii-art-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            background: #020204;
         }
-        
-        .construction-content {
-            z-index: 10;
+        #ascii-main-pre {
+            margin: 0;
+            padding: 0;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 9.8px;
+            letter-spacing: 0px;
+            white-space: pre;
+            display: inline-block;
+            transform-origin: center center;
+            transition: transform 0.25s ease;
+            filter: brightness(1.8) contrast(1.35);
+            text-shadow: 0 0 2px rgba(255, 255, 255, 0.35), 0 0 8px currentColor;
+            animation: asciiHeartbeat 3.5s infinite alternate ease-in-out;
+            user-select: text;
         }
-        
-        .terminal-text {
-            color: var(--solid-silver);
-            font-family: var(--font-heading);
-            font-size: 1.1rem;
-            margin-bottom: 3rem;
-        }
-        
-        .terminal-text span {
-            color: var(--neon-logic);
+        @keyframes asciiHeartbeat {
+            0% { filter: brightness(1.6) contrast(1.3); }
+            100% { filter: brightness(2.1) contrast(1.45); }
         }
     </style>
 </head>
 <body>
     
-    <!-- Custom Cursor Effects -->
-    <div class="cursor-ring"></div>
-    <div class="cursor-dot"></div>
+    <!-- Interactive Lightning Cursor -->
+    <canvas id="lightning-cursor-canvas"></canvas>
 
-    <section id="hero-construction">
-        <div class="hero-bg">
-            <div class="grid-overlay"></div>
+    <!-- Glass HUD Navigation -->
+    <nav id="navbar" class="glass-nav">
+        <div class="nav-container">
+            <a href="#hero" class="logo-link hover-target">
+                <img src="SCCL_Orange_Logo.png" alt="SunCoast Creative Labs Logo" class="nav-logo-img">
+                <div class="nav-brand-text">
+                    <span class="brand-title">SUNCOAST</span>
+                    <span class="brand-sub">CREATIVE LABS</span>
+                </div>
+            </a>
+
+            <div class="nav-status-badge">
+                <span class="status-pulse"></span>
+                <span class="status-text">SYS.ONLINE // PORTAL 2.6</span>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#paradigm" class="hover-target">Mission</a></li>
+                <li><a href="#labs" class="hover-target">The Labs</a></li>
+                <li><a href="#ascii-lab" class="hover-target">ASCII Lab</a></li>
+                <li><a href="#generative-engine" class="hover-target">Generative Engine</a></li>
+                <li><a href="#art-showcase" class="hover-target">Art Gallery</a></li>
+                <li><a href="#founder" class="hover-target">Founder</a></li>
+                <li><a href="resume/index.html" class="btn-primary-sm hover-target">Resume</a></li>
+            </ul>
+
+            <div class="hamburger hover-target" aria-label="Toggle Navigation">
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
         </div>
+    </nav>
+
+    <!-- SECTION 1: HERO (PHYGITAL FRONTIER) -->
+    <section id="hero">
+        <!-- p5.js Interactive Background Wavefield -->
+        <div id="hero-p5-container" class="hero-canvas-bg"></div>
+        <div class="hero-grid-overlay"></div>
         
-        <div class="construction-content container">
-            <div class="hero-logo-wrapper animate-up">
-                <img src="SCCL_Orange_Logo.PNG" alt="SunCoast Creative Labs" style="height: 80px; margin: 0 auto; opacity: 0.9;">
+        <div class="hero-content container">
+            <!-- Centerpiece Surfer with Kinetic Aura -->
+            <div class="hero-surfer-wrapper animate-up">
+                <div class="surfer-glow-ring"></div>
+                <img src="SCCL_Surfer_logo.png" alt="SunCoast Surfer Logo" class="hero-surfer-img hover-target" id="hero-surfer">
+                <div class="surfer-caption">RIDING THE PHYGITAL WAVE</div>
+            </div>
+
+            <div class="hero-text-block">
+                <div class="hero-badge animate-up delay-1">
+                    <span class="badge-tag">SOFTWARE // 3D SOLMAPS & BITMAPS // GENERATIVE DATABENDING ART</span>
+                </div>
+                <h1 class="hero-title animate-up delay-1">
+                    BUILDING THE <span class="gradient-text">PHYGITAL</span> FRONTIER.
+                </h1>
+                <p class="hero-subtitle animate-up delay-2">
+                    SunCoast Creative Labs is developing software, virtual worlds, new tech, and all sorts of code-based and generative databending art ready for the blockchain. We're building 3D SolMaps and Bitmaps that will one day be explored!
+                </p>
+                <div class="hero-buttons animate-up delay-3">
+                    <a href="#labs" class="btn-primary hover-target">Explore The Labs</a>
+                    <a href="#ascii-lab" class="btn-secondary hover-target">Launch ASCII Holo-Lab</a>
+                    <a href="#founder" class="btn-accent hover-target">Meet The Founder</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <a href="#paradigm" class="scroll-arrow hover-target">
+                <span class="mouse-icon"><span class="wheel"></span></span>
+                <span class="scroll-label">SCROLL TO INITIALIZE</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- SECTION 2: CORPORATE MISSION & CORE VALUE (THE PARADIGM) -->
+    <section id="paradigm" class="reveal">
+        <div class="container">
+            <div class="section-tag-header">
+                <span class="sec-number">01</span>
+                <span class="sec-title-tag">FOUNDATIONAL PHILOSOPHY</span>
             </div>
             
-            <div class="status-badge animate-up delay-1">System Initialization In Progress</div>
-            
-            <h1 class="title animate-up delay-1" style="font-size: clamp(2.5rem, 5vw, 4rem);">BUILDING THE PHYGITAL FRONTIER.</h1>
-            
-            <p class="terminal-text animate-up delay-2">
-                > Corporate mainframes currently offline for upgrading.<br>
-                > Accessing founder's operational file... <span>[GRANTED]</span>
-            </p>
-            
-            <div class="hero-buttons animate-up delay-3" style="justify-content: center;">
-                <a href="/resume/index.html" class="btn-primary hover-target">View Founder's Resume & Portfolio</a>
+            <div class="mission-grid">
+                <div class="mission-text">
+                    <h2 class="section-title">The Zero-Friction Agency: Cognitive Orchestration.</h2>
+                    <p class="highlight-text">
+                        "This is the most exciting time to be alive because anything is possible!"
+                    </p>
+                    <p>
+                        SunCoast Creative Labs operates at the bleeding edge of the creative technology frontier. Developing software, virtual worlds, new tech, and generative databending art ready for the blockchain requires an uncompromising fusion of artistic imagination, algorithms, and physical fabrication.
+                    </p>
+                    <p>
+                        We build modular, scalable systems—from <strong>3D SolMaps and Bitmaps</strong> waiting to be explored, to interactive algorithms and custom physical fabrication. Operating on a philosophy of technical precision, open-source freedom, and elite craftsmanship, our studio treats computational code as a living, breathing creative canvas.
+                    </p>
+                    
+                    <div class="terminal-quote glass-card">
+                        <code>$ echo "Software. Worlds. New Tech. Cut with Light."</code>
+                    </div>
+                </div>
+
+                <div class="north-stars-box glass-card">
+                    <div class="card-header-bar">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="card-bar-title">CORE CONVERGENCE VECTORS</span>
+                    </div>
+                    <ul class="north-stars-list">
+                        <li>
+                            <div class="vector-icon">🗺️</div>
+                            <div>
+                                <strong>Spatial Worlds & 3D SolMaps / Bitmaps</strong>
+                                <span>Architecting 3D decentralized maps and navigational spatial environments ready for exploration.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="vector-icon">⛓️</div>
+                            <div>
+                                <strong>Blockchain & Databending Media</strong>
+                                <span>Engineering code-based generative art, algorithmic glitch aesthetics, and cryptographic digital provenance.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="vector-icon">⚡</div>
+                            <div>
+                                <strong>Tangible Identity & Fabrication</strong>
+                                <span>Manufacturing physical artifacts, precision laser engraving, custom gear, and physical-digital twins.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="vector-icon">💻</div>
+                            <div>
+                                <strong>Software & Computational Tools</strong>
+                                <span>Developing high-performance software, custom Python pipelines, and generative visualizers.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </section>
 
+    <!-- SECTION 3: THE FIVE OPERATIONAL DIVISIONS -->
+    <section id="labs" class="reveal">
+        <div class="container">
+            <div class="section-tag-header text-center">
+                <span class="sec-number">02</span>
+                <span class="sec-title-tag">CORE CAPABILITIES</span>
+            </div>
+            <h2 class="section-title text-center">The Five Operational Divisions</h2>
+            <p class="section-intro text-center">
+                From generative databending code to 3D SolMap worlds and physical laser fabrication, our five divisions operate under unified creative mastery.
+            </p>
+            
+            <div class="dynamic-gallery">
+                
+                <!-- Division 1: Digital Fabrication -->
+                <div class="gallery-card hover-target">
+                    <div class="card-corner-bracket top-left"></div>
+                    <div class="card-corner-bracket bottom-right"></div>
+                    <div class="card-bg lab-1"></div>
+                    <div class="card-content">
+                        <div class="lab-icon-badge">🛠️ 01</div>
+                        <h3>Digital Fabrication</h3>
+                        <p class="lab-focus"><strong>Focus:</strong> Premium physical manufacturing, precision laser engraving, and custom product development.</p>
+                        <div class="lab-details">
+                            <p><strong>Capabilities:</strong> Multi-material processing (acrylic, wood, leather, metals), vinyl cutting, rapid prototyping, and custom tangible artifacts.</p>
+                            <a href="#art-showcase" class="btn-text">View Fabricated Works →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Division 2: Generative Media -->
+                <div class="gallery-card hover-target">
+                    <div class="card-corner-bracket top-left"></div>
+                    <div class="card-corner-bracket bottom-right"></div>
+                    <div class="card-bg lab-2"></div>
+                    <div class="card-content">
+                        <div class="lab-icon-badge">🎨 02</div>
+                        <h3>Generative Media & Databending</h3>
+                        <p class="lab-focus"><strong>Focus:</strong> Code-based visualizers, databending art, p5.js simulations, and algorithmic aesthetic synthesis.</p>
+                        <div class="lab-details">
+                            <p><strong>Capabilities:</strong> Python pipelines (ascii_magic, pixel sorting, Manim), real-time shaders, audio-reactive vectors, and generative media.</p>
+                            <div class="lab-links">
+                                <a href="#generative-engine" class="btn-text">Launch p5 Sandbox →</a>
+                                <a href="#ascii-lab" class="btn-text">ASCII Holo-Lab →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Division 3: Intelligence Unit -->
+                <div class="gallery-card hover-target">
+                    <div class="card-corner-bracket top-left"></div>
+                    <div class="card-corner-bracket bottom-right"></div>
+                    <div class="card-bg lab-3"></div>
+                    <div class="card-content">
+                        <div class="lab-icon-badge">🧠 03</div>
+                        <h3>The Intelligence Unit</h3>
+                        <p class="lab-focus"><strong>Focus:</strong> AI systems development, automated creative workflows, and local agent orchestration.</p>
+                        <div class="lab-details">
+                            <p><strong>Capabilities:</strong> Local agent networks, intelligent workflow automation, generative spatial models, and software tool creation.</p>
+                            <a href="#founder" class="btn-text">Explore Systems Architecture →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Division 4: Web3 & Blockchain Art -->
+                <div class="gallery-card hover-target">
+                    <div class="card-corner-bracket top-left"></div>
+                    <div class="card-corner-bracket bottom-right"></div>
+                    <div class="card-bg lab-4"></div>
+                    <div class="card-content">
+                        <div class="lab-icon-badge">🔗 04</div>
+                        <h3>Blockchain & Digital Assets</h3>
+                        <p class="lab-focus"><strong>Focus:</strong> Generative databending on-chain art, cryptographic digital provenance, and phygital tokenization.</p>
+                        <div class="lab-details">
+                            <p><strong>Capabilities:</strong> Deploying physical-digital twins, smart contracts, generative metadata pipelines, and cryptographic artwork registries.</p>
+                            <a href="#art-showcase" class="btn-text">Inspect Digital Assets →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Division 5: 3D SolMaps & Worlds -->
+                <div class="gallery-card hover-target">
+                    <div class="card-corner-bracket top-left"></div>
+                    <div class="card-corner-bracket bottom-right"></div>
+                    <div class="card-bg lab-5"></div>
+                    <div class="card-content">
+                        <div class="lab-icon-badge">🗺️ 05</div>
+                        <h3>3D SolMaps & Virtual Worlds</h3>
+                        <p class="lab-focus"><strong>Focus:</strong> Architecting 3D SolMaps and Bitmaps that will one day be explored, alongside virtual environments.</p>
+                        <div class="lab-details">
+                            <p><strong>Capabilities:</strong> WebGL interactive coordinate spaces, geospatial data mapping, 3D world engines, and procedural universe generation.</p>
+                            <a href="resume/index.html" class="btn-text">Explore Founder Vision →</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE ASCII HOLO-LAB -->
+    <section id="ascii-lab" class="reveal">
+        <div class="container">
+            <div class="section-tag-header">
+                <span class="sec-number">03</span>
+                <span class="sec-title-tag">ASCII_LAB // ORIGINAL FULL-COLOR CODE ARTWORK</span>
+            </div>
+            
+            <div class="ascii-lab-header">
+                <div>
+                    <h2 class="section-title">Interactive ASCII Holo-Lab</h2>
+                    <p class="section-sub">
+                        Direct from Daniel's Python ASCII generation pipelines: rendering full 24-bit original color spectra, automatically fitted to the box with high luminescence.
+                    </p>
+                </div>
+
+                <!-- Viewport & Scale Controls (Original Full Colors, No Monochromatic Tints) -->
+                <div class="ascii-controls-hud glass-card">
+                    <div class="hud-group">
+                        <label class="hud-label">VIEWPORT SCALE:</label>
+                        <div class="hud-buttons">
+                            <button class="hud-btn active hover-target" onclick="setDirectZoom(1.0, this)">Fit to Box (Default)</button>
+                            <button class="hud-btn hover-target" onclick="setDirectZoom(1.25, this)">Large (1.25x)</button>
+                            <button class="hud-btn hover-target" onclick="setDirectZoom(1.5, this)">Close-Up (1.5x)</button>
+                        </div>
+                    </div>
+
+                    <div class="hud-group">
+                        <label class="hud-label">LUMINESCENCE:</label>
+                        <div class="hud-buttons">
+                            <button class="hud-btn hover-target" onclick="setDirectBrightness(1.3, this)">Natural</button>
+                            <button class="hud-btn active hover-target" onclick="setDirectBrightness(1.7, this)">High Luminescence</button>
+                            <button class="hud-btn hover-target" onclick="setDirectBrightness(2.2, this)">Ultra Radiant</button>
+                        </div>
+                    </div>
+
+                    <div class="hud-group">
+                        <button class="hud-btn-action hover-target" id="btn-toggle-scanlines" onclick="toggleScanlines()">
+                            ⚡ Scanlines: ON
+                        </button>
+                        <a id="btn-open-raw-ascii" href="assets/ascii/ETwithGirl1_ascii.html" target="_blank" class="hud-btn-action hover-target">
+                            ⤢ Open Standalone
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal CRT Screen Wrapper -->
+            <div class="ascii-terminal-frame glass-card">
+                <div class="terminal-bar">
+                    <div class="terminal-dots">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                    </div>
+                    <div class="terminal-title" id="ascii-current-title">
+                        [ACTIVE FILE]: E.T. & Girl (Close Encounter 1)
+                    </div>
+                    <div class="terminal-coords">
+                        <span class="blink">●</span> ORIGINAL FULL COLORS // AUTO-FIT ACTIVE
+                    </div>
+                </div>
+
+                <div class="terminal-body" id="ascii-terminal-body">
+                    <!-- Scanline Overlay -->
+                    <div class="crt-scanlines" id="crt-scanlines"></div>
+                    <div class="crt-vignette"></div>
+
+                    <!-- Direct DOM ASCII Viewport (Zero iframe, Zero CORS, Full Original Colors) -->
+                    <div id="ascii-art-wrapper" class="ascii-art-wrapper">
+                        <pre id="ascii-main-pre" class="ascii-main-pre"></pre>
+                    </div>
+                </div>
+
+                <!-- ASCII Track Selector Tabs (ET Girl Series Prominently Featured First) -->
+                <div class="ascii-selector-strip">
+                    <!-- ET Girl Series -->
+                    <button class="ascii-tab active hover-target" data-key="ETwithGirl1_ascii" data-file="ETwithGirl1_ascii.html" data-title="E.T. & Girl (Close Encounter 1)">
+                        <span class="tab-icon">👧</span> E.T. & Girl 1
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETwithGirl2_ascii" data-file="ETwithGirl2_ascii.html" data-title="E.T. & Girl (Bedroom Scene 2)">
+                        <span class="tab-icon">👧</span> E.T. & Girl 2
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETwithGirl3_ascii" data-file="ETwithGirl3_ascii.html" data-title="E.T. & Girl (Disguise Scene 3)">
+                        <span class="tab-icon">👧</span> E.T. & Girl 3
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETandGirl_ascii" data-file="ETandGirl_ascii.html" data-title="E.T. and Girl (Classic Duo)">
+                        <span class="tab-icon">👧</span> E.T. and Girl Classic
+                    </button>
+                    <!-- Brand & Iconic Classics -->
+                    <button class="ascii-tab hover-target" data-key="SCCL_Orange_Logo_ascii" data-file="SCCL_Orange_Logo_ascii.html" data-title="SunCoast Orange Logo (ASCII Signature)">
+                        <span class="tab-icon">⚡</span> SCCL Orange Logo
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETMoonBike_ascii" data-file="ETMoonBike_ascii.html" data-title="E.T. Moon Flight">
+                        <span class="tab-icon">🚲</span> E.T. Moon Flight
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETGlowingheart2_ascii" data-file="ETGlowingheart2_ascii.html" data-title="Sacred Glowing Heart">
+                        <span class="tab-icon">❤️</span> Glowing Heart
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETPayphoneNeon_ascii" data-file="ETPayphoneNeon_ascii.html" data-title="Cyber Payphone Neon">
+                        <span class="tab-icon">☎️</span> Cyber Payphone
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETBikeride_ascii" data-file="ETBikeride_ascii.html" data-title="Cosmic Bikeride">
+                        <span class="tab-icon">🌌</span> Cosmic Bikeride
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETAura2_ascii" data-file="ETAura2_ascii.html" data-title="Alien Aura Encounter">
+                        <span class="tab-icon">👽</span> Alien Aura
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETGlowingfinger_ascii" data-file="ETGlowingfinger_ascii.html" data-title="Glowing Finger (Phone Home)">
+                        <span class="tab-icon">👉</span> Phone Home
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETMoon_ascii" data-file="ETMoon_ascii.html" data-title="Giant Lunar Orb">
+                        <span class="tab-icon">🌕</span> Giant Moon
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETDJ_ascii" data-file="ETDJ_ascii.html" data-title="Underground E.T. DJ Session">
+                        <span class="tab-icon">🎧</span> Underground DJ
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETscared_ascii" data-file="ETscared_ascii.html" data-title="First Contact In The Shed">
+                        <span class="tab-icon">👁️</span> Shed Contact
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETPainting_ascii" data-file="ETPainting_ascii.html" data-title="Oil Painting Texture">
+                        <span class="tab-icon">🎨</span> Classic Painting
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETBlanket_ascii" data-file="ETBlanket_ascii.html" data-title="E.T. Wrapped In Blanket">
+                        <span class="tab-icon">🧣</span> Blanket Cocoon
+                    </button>
+                    <button class="ascii-tab hover-target" data-key="ETScream_ascii" data-file="ETScream_ascii.html" data-title="Cornfield Scream">
+                        <span class="tab-icon">😱</span> Cornfield Scream
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: p5.js GENERATIVE MEDIA ENGINE (INTERACTIVE SANDBOX) -->
+    <section id="generative-engine" class="reveal">
+        <div class="container">
+            <div class="section-tag-header">
+                <span class="sec-number">04</span>
+                <span class="sec-title-tag">GENERATIVE MEDIA LAB</span>
+            </div>
+
+            <div class="generative-intro-grid">
+                <div>
+                    <h2 class="section-title">p5.js Generative Physics Engine</h2>
+                    <p class="section-sub">
+                        Interact in real-time with computational simulations. Experience mathematical flow fields, vector laser cutting toolpaths ("Cut with Light"), and autonomous agent swarms.
+                    </p>
+                </div>
+                
+                <!-- Preset Mode Switchers -->
+                <div class="sandbox-modes-hud glass-card">
+                    <button class="mode-btn active hover-target" onclick="switchSandboxMode('waves', this)">
+                        🌊 Phygital Waves
+                    </button>
+                    <button class="mode-btn hover-target" onclick="switchSandboxMode('laser', this)">
+                        ⚡ Laser Vector Cut
+                    </button>
+                    <button class="mode-btn hover-target" onclick="switchSandboxMode('swarm', this)">
+                        🧠 Agentic Swarm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas + Control Panel Layout -->
+            <div class="sandbox-layout glass-card">
+                <!-- Left: p5.js Interactive Canvas -->
+                <div class="sandbox-canvas-column">
+                    <div id="sandbox-canvas-wrapper" class="sandbox-canvas-wrapper"></div>
+                    <div class="canvas-footnote">
+                        <span class="hint">⚡ Click or drag inside the canvas to manipulate vector forces</span>
+                        <button class="btn-capture hover-target" onclick="window.exportSandboxFrame()">
+                            📸 Capture Frame
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Parameter Sliders -->
+                <div class="sandbox-params-column">
+                    <h3 class="params-header">ENGINE PARAMETERS</h3>
+
+                    <div class="param-slider-group">
+                        <div class="slider-label">
+                            <span>VELOCITY / SPEED</span>
+                            <span id="val-speed">1.0x</span>
+                        </div>
+                        <input type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="hud-slider hover-target" oninput="updateSandboxSpeed(this.value)">
+                    </div>
+
+                    <div class="param-slider-group">
+                        <div class="slider-label">
+                            <span>DENSITY / NODES</span>
+                            <span id="val-density">50</span>
+                        </div>
+                        <input type="range" min="15" max="95" step="1" value="50" class="hud-slider hover-target" oninput="updateSandboxDensity(this.value)">
+                    </div>
+
+                    <div class="param-slider-group">
+                        <div class="slider-label">
+                            <span>TRAIL GLOW INTENSITY</span>
+                            <span id="val-glow">80%</span>
+                        </div>
+                        <input type="range" min="20" max="100" step="5" value="80" class="hud-slider hover-target" oninput="updateSandboxGlow(this.value)">
+                    </div>
+
+                    <div class="param-palette-group">
+                        <label class="slider-label">PALETTE MATRIX</label>
+                        <div class="palette-swatches">
+                            <button class="swatch-btn amber active hover-target" title="SunCoast Amber" onclick="updateSandboxPalette('amber', this)">Amber</button>
+                            <button class="swatch-btn cyan hover-target" title="Electric Cyan" onclick="updateSandboxPalette('cyan', this)">Cyan</button>
+                            <button class="swatch-btn matrix hover-target" title="Matrix Green" onclick="updateSandboxPalette('matrix', this)">Matrix</button>
+                            <button class="swatch-btn violet hover-target" title="Ultraviolet" onclick="updateSandboxPalette('violet', this)">Violet</button>
+                        </div>
+                    </div>
+
+                    <div class="engine-diagnostics glass-card">
+                        <div class="diag-row"><span>RUNTIME:</span> <code>p5.js v1.9.4 WebGL</code></div>
+                        <div class="diag-row"><span>MATH:</span> <code>Curl Noise / Maurer Rose</code></div>
+                        <div class="diag-row"><span>AGENTS:</span> <code id="diag-agent-count">Autonomous Nodes</code></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: THE LIVING GALLERY (AI ART & LORE) -->
+    <section id="art-showcase" class="reveal">
+        <div class="container">
+            <div class="section-tag-header">
+                <span class="sec-number">05</span>
+                <span class="sec-title-tag">LIVING GALLERY // PHYGITAL ARCHIVE</span>
+            </div>
+            <h2 class="section-title text-center">AI Art, Lore & Phygital Creations</h2>
+            <p class="section-intro text-center">
+                A curated living showcase featuring Daniel's latest additions from <code>art-gallery</code> and the master <code>AI_Art</code> repository. Click any artifact for high-resolution inspection.
+            </p>
+
+            <!-- Dynamic Asymmetrical Masonry Grid -->
+            <div class="masonry-gallery-grid">
+                
+                <!-- Item 1: Color with AI (User addition) -->
+                <div class="art-card hover-target tall" onclick="openLightbox('assets/art/ColorwithAI.png', 'Color with AI', 'Digital Fabrication & Generative Synthesis // SunCoast Art Gallery')">
+                    <img src="assets/art/ColorwithAI.png" alt="Color with AI" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">FEATURED ARTIFACT</span>
+                        <h4 class="art-title">Color with AI</h4>
+                        <p class="art-desc">Generative color harmony exploring neural synthesis and vibrant multi-spectral depth.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 2: The Human Evolution Project (User addition) -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/the_human_evolution_project.jpg', 'The Human Evolution Project', 'Speculative Lore & Human-Machine Convergence')">
+                    <img src="assets/art/the_human_evolution_project.jpg" alt="The Human Evolution Project" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">MYTHOS & LORE</span>
+                        <h4 class="art-title">The Human Evolution Project</h4>
+                        <p class="art-desc">Investigating consciousness, machine intelligence, and our biological trajectory.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 3: Sound is God (User addition) -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/Sound_is_God.jpg', 'Sound is God', 'Audiovisual Harmonic Resonances // Cymatics & Frequency')">
+                    <img src="assets/art/Sound_is_God.jpg" alt="Sound is God" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">AV & CYMATICS</span>
+                        <h4 class="art-title">Sound is God</h4>
+                        <p class="art-desc">Harmonic resonance as the primary generative substrate of cosmic reality.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 4: Kambo Dan (User addition) -->
+                <div class="art-card hover-target tall" onclick="openLightbox('assets/art/Kambo_Dan.jpg', 'Kambo Dan', 'Natural Medicine & Shamanic Transformation Archetype')">
+                    <img src="assets/art/Kambo_Dan.jpg" alt="Kambo Dan" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">FOUNDER IDENTITY</span>
+                        <h4 class="art-title">Kambo Dan</h4>
+                        <p class="art-desc">Shamanic natural medicine and bio-spiritual realignment within the digital age.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 5: Treehorse (User addition) -->
+                <div class="art-card hover-target wide" onclick="openLightbox('assets/art/treehorse.jpg', 'Tree Horse', 'Organic Symbiosis & Dream Architecture')">
+                    <img src="assets/art/treehorse.jpg" alt="Tree Horse" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">BOTANICAL SURREALISM</span>
+                        <h4 class="art-title">Tree Horse</h4>
+                        <p class="art-desc">Root-structure symbiosis blending organic equine kinetic power with deep forest ecology.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 6: Celestial Shiva -->
+                <div class="art-card hover-target tall" onclick="openLightbox('assets/art/CelestialShiva.png', 'Celestial Shiva', 'Cosmic Dance of Creation & Dissolution // High-Order Geometry')">
+                    <img src="assets/art/CelestialShiva.png" alt="Celestial Shiva" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">SACRED MATHEMATICS</span>
+                        <h4 class="art-title">Celestial Shiva</h4>
+                        <p class="art-desc">Tandava cosmic dance visualized through sacred geometry and hyper-dimensional energy.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 7: Underwater Robotic Crabs -->
+                <div class="art-card hover-target wide" onclick="openLightbox('assets/art/UnderwaterRoboticCrabs.jpg', 'Underwater City of Robotic Crabs', 'Speculative Worldbuilding & Oceanic Biomechanics')">
+                    <img src="assets/art/UnderwaterRoboticCrabs.jpg" alt="Underwater City of Robotic Crabs" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">WORLD BUILDING</span>
+                        <h4 class="art-title">Underwater City of Robotic Crabs</h4>
+                        <p class="art-desc">Futuristic architects and maintenance beings constructing sustainable subaquatic civilizations.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 8: CyberDan -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/CyberDan.jpg', 'CyberDan: The Digital Twin', 'Systems Architect & Computational Artist')">
+                    <img src="assets/art/CyberDan.jpg" alt="CyberDan" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">DIGITAL TWIN</span>
+                        <h4 class="art-title">CyberDan</h4>
+                        <p class="art-desc">Founder Daniel Gillis rendered through cybernetic infrastructure and neural optics.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 9: Celestial Christ -->
+                <div class="art-card hover-target tall" onclick="openLightbox('assets/art/CelestialChrist.png', 'Celestial Christ', 'Transcendent Light & Universal Archetype')">
+                    <img src="assets/art/CelestialChrist.png" alt="Celestial Christ" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">TRANSCENDENT FORM</span>
+                        <h4 class="art-title">Celestial Christ</h4>
+                        <p class="art-desc">Sacred radiance and unified field frequency woven into digital stained glass.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 10: Fungal Connection -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/FungalConnection.jpg', 'Fungal Connection', 'Mycelial Neural Networks & Living Silicon')">
+                    <img src="assets/art/FungalConnection.jpg" alt="Fungal Connection" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">MYCELIAL INTEL</span>
+                        <h4 class="art-title">Fungal Connection</h4>
+                        <p class="art-desc">The biological Internet of the forest meeting decentralized computing protocols.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 11: DJ Lion -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/DJLion.jpg', 'DJ Lion: Frequency Sovereign', 'Electronic Soundscapes & Bass Culture')">
+                    <img src="assets/art/DJLion.jpg" alt="DJ Lion" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">AV & FREQUENCY</span>
+                        <h4 class="art-title">DJ Lion</h4>
+                        <p class="art-desc">Sovereign sound system energy channeling heavy acoustic power and rhythm.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+                <!-- Item 12: Otter Healer -->
+                <div class="art-card hover-target" onclick="openLightbox('assets/art/OtterHealer.jpg', 'Otter Healer: Aqua Medicine', 'Playful Wisdom & Flow State Therapeutics')">
+                    <img src="assets/art/OtterHealer.jpg" alt="Otter Healer" loading="lazy" class="art-img">
+                    <div class="art-overlay">
+                        <span class="art-tag">HEALING LORE</span>
+                        <h4 class="art-title">Otter Healer</h4>
+                        <p class="art-desc">Aqua-therapeutic lore and gentle kinetic medicine for high-speed creative minds.</p>
+                        <span class="art-zoom-btn">Inspect High-Res ↗</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="art-lightbox" class="lightbox-modal">
+        <div class="lightbox-backdrop" onclick="closeLightbox()"></div>
+        <div class="lightbox-dialog glass-card">
+            <button class="lightbox-close hover-target" onclick="closeLightbox()">✕</button>
+            <div class="lightbox-media">
+                <img id="lightbox-img" src="" alt="Enlarged Artwork">
+            </div>
+            <div class="lightbox-info">
+                <h3 id="lightbox-title">Artwork Title</h3>
+                <p id="lightbox-caption">Artwork description and context.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 7: THE FOUNDER’S WINDOW -->
+    <section id="founder" class="reveal">
+        <div class="container">
+            <div class="section-tag-header">
+                <span class="sec-number">06</span>
+                <span class="sec-title-tag">EXECUTIVE LEADERSHIP</span>
+            </div>
+
+            <div class="founder-card glass-card">
+                <div class="founder-image-wrapper">
+                    <img src="assets/art/CyberDan.jpg" alt="Daniel Gillis - Founder" class="founder-portrait">
+                    <div class="founder-status-tag">
+                        <span class="status-indicator online"></span> LIFE-LONG ARTIST // TECH INNOVATOR
+                    </div>
+                </div>
+
+                <div class="founder-content">
+                    <h2 class="section-title">A Life-Long Artist & Creative Building The Future.</h2>
+                    <p class="founder-lead">
+                        SunCoast Creative Labs is founded and directed by <strong>Daniel Gillis</strong>, a life-long artist and creative that loves technology. This is the most exciting time to be alive because anything is possible!
+                    </p>
+                    <p class="founder-mission-statement">
+                        SunCoast Creative Labs is developing software, worlds, new tech and all sorts of codebased and generative databending art ready for the blockchain. We're building 3D SolMaps and Bitmaps that will one day explored!
+                    </p>
+                    <p>
+                        Operating at the intersection of generative algorithms, physical fabrication, and decentralized spatial mapping, Daniel bridges imagination with execution to craft living digital landscapes.
+                    </p>
+
+                    <div class="founder-badges">
+                        <span class="f-badge">🎨 Life-Long Artist & Creative</span>
+                        <span class="f-badge">🗺️ 3D SolMaps & Bitmaps Architecture</span>
+                        <span class="f-badge">🌐 Blockchain & Databending Media</span>
+                        <span class="f-badge">⚡ Software, Worlds & New Tech</span>
+                    </div>
+
+                    <div class="founder-actions">
+                        <a href="resume/index.html" class="btn-primary hover-target">
+                            View Founder Portfolio & Capabilities →
+                        </a>
+                        <a href="mailto:dan@suncoastcreativelabs.xyz" class="btn-secondary hover-target">
+                            Connect & Collaborate
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: FOOTER & CORPORATE CREDENTIALS -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo-row">
+                    <img src="SCCL_Orange_Logo.png" alt="SunCoast Creative Labs" class="footer-logo">
+                    <span class="footer-brand-name">SUNCOAST CREATIVE LABS</span>
+                </div>
+                <p class="tagline">"Software. Worlds. New Tech. Cut with Light."</p>
+                <div class="footer-status">
+                    <span class="status-indicator online"></span> All creative & software engines nominal
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="#hero" class="hover-target">Home</a></li>
+                    <li><a href="#paradigm" class="hover-target">Mission & Paradigm</a></li>
+                    <li><a href="#labs" class="hover-target">The Five Labs</a></li>
+                    <li><a href="#ascii-lab" class="hover-target">ASCII Holo-Lab</a></li>
+                    <li><a href="#generative-engine" class="hover-target">Generative Engine</a></li>
+                    <li><a href="#art-showcase" class="hover-target">Art Gallery</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Ecosystem Portals</h4>
+                <ul>
+                    <li><a href="resume/index.html" class="hover-target">Founder Resume</a></li>
+                    <li><a href="gallery.html" class="hover-target">3D Interactive Art Gallery</a></li>
+                    <li><a href="lunacrats/index.html" class="hover-target">Lunacrats Experience</a></li>
+                    <li><a href="van-gogh/index.html" class="hover-target">Van Gogh Alternative Timeline</a></li>
+                    <li><a href="assets/ascii/SCCL_Orange_Logo_ascii.html" class="hover-target">Raw ASCII Terminal</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-compliance">
+                <h4>Corporate</h4>
+                <p><strong>SunCoast Creative Labs, LLC.</strong><br>All Rights Reserved.</p>
+                <p class="muted">
+                    Software Development, 3D SolMaps & Bitmaps, Generative Blockchain Media.
+                </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <p>&copy; 2026 SunCoast Creative Labs, LLC. All rights reserved.</p>
+                <p class="mono-dim">STACK: P5.JS + PYTHON + THREE.JS // 3D SOLMAPS & BITMAPS</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Scripts -->
+    <script src="p5-hero.js"></script>
+    <script src="p5-sandbox.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

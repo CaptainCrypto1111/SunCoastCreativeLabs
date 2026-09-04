@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunCoast Creative Labs | ART Gallery</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Import maps polyfill -->
+    <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body class="gallery-body">
+
+    <!-- WebGL Background Canvas -->
+    <canvas id="gallery-webgl-canvas"></canvas>
+
+    <!-- Navigation Overlay -->
+    <nav class="gallery-nav">
+        <a href="index.html" class="btn-primary-sm" style="background: transparent; border: 1px solid var(--neon-logic); color: var(--neon-logic) !important; padding: 0.5rem 1rem;">
+            &lt; Return to Hub
+        </a>
+        <h1 class="gallery-title">ART Gallery</h1>
+    </nav>
+
+    <!-- Scrollable Gallery Content -->
+    <div class="gallery-scroll-container" id="gallery-scroll-container">
+        <!-- We will generate the images here dynamically using JS to ensure they match the WebGL planes -->
+        <div class="gallery-grid" id="gallery-grid">
+            <!-- Images will be injected here -->
+        </div>
+        
+        <footer class="gallery-footer">
+            <p>SunCoast Creative Labs © 2026</p>
+        </footer>
+    </div>
+
+    <!-- WebGL Implementation -->
+    <script type="module" src="gallery-scene.js"></script>
+</body>
+</html>
