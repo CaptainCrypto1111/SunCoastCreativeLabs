@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumaboard — SunCoast Creative Labs</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #0a0a0e; }
+    body { overflow-x: hidden; }
+    .page { width: 100%; margin: 0 auto; text-align: center; }
+    .banner { display: block; width: 100%; max-width: 1440px; height: auto; margin: 0 auto; }
+    .game { display: block; width: min(948px, 100%); height: auto; margin: 0 auto; image-rendering: auto; touch-action: manipulation; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <img class="banner" src="Lumaboard.jpg" alt="Lumaboard">
+    <canvas id="studio" class="game" width="948" height="858" aria-label="Lumaboard Studio"></canvas>
+  </main>
+<script>
+(() => {
+  'use strict';
+
+  const ROWS = 96;
+  const COLS = 96;
+  const SPACING = 8;
+  const RADIUS = 4;
+  const BOARD_WIDTH = COLS * SPACING;
+  const BOARD_HEIGHT = ROWS * SPACING;
+  const TERMINAL_WIDTH = 180;
+  const CONTROL_HEIGHT = 90;
+  const WIDTH = BOARD_WIDTH + TERMINAL_WIDTH;
+  const HEIGHT = BOARD_HEIGHT + CONTROL_HEIGHT;
+  const COLORS = {
+    Red: [255, 0, 50],
+    Blue: [0, 120, 255],
+    Green: [0, 255, 100],
+    Yellow: [255, 230, 0],
+    Pink: [255, 80, 180],
+    Orange: [255, 130, 0],
+    White: [255, 255, 255]
+  };
+  const COLOR_NAMES = Object.keys(COLORS);
+  const canvas = document.getElementById('studio');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  let generatedCodeLines = [];
+
+  let currentColorName = 'Red';
+  let blinkingMode = false;
+  let haloMode = false;
+  let blinkVisible = true;
+  let lastBlinkToggle = performance.now();
+  let captureActive = false;
+  let captureStarted = 0;
+  let captureLastFrame = 0;
+  let captureFrames = [];
+
+  const colorButtons = COLOR_NAMES.map((name, index) => ({
+    name, x: 15 + index * 60, y: HEIGHT - 75, w: 45, h: 25
+  }));
+  const buttons = {
+    blink: { x: 440, y: HEIGHT - 75, w: 50, h: 25 },
+    halo: { x: 495, y: HEIGHT - 75, w: 50, h: 25 },
+    erase: { x: 440, y: HEIGHT - 35, w: 105, h: 25 },
+    jpg: { x: 555, y: HEIGHT - 35, w: 105, h: 25 },
+    gif: { x: 666, y: HEIGHT - 35, w: 105, h: 25 }
+  };
+
+  function hit(rect, x, y) {
+    return x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h;
+  }
+
+  function drawBoard(targetContext = ctx, blinkOverride = null) {
+    // The same renderer is used for the screen and the board-only image exports.
+    const draw = targetContext;
+    draw.fillStyle = '#0a0a0e';
+    draw.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const x = col * SPACING + SPACING / 2;
+        const y = row * SPACING + SPACING / 2;
+        const peg = grid[row][col];
+        if (!peg || (peg.blink && !(blinkOverride === null ? blinkVisible : blinkOverride))) {
+          draw.beginPath();
+          draw.arc(x, y, 2, 0, Math.PI * 2);
+          draw.fillStyle = '#16161e';
+          draw.fill();
+          continue;
+        }
+        const [r, g, b] = peg.rgb;
+        for (let layer = 3; layer >= 1; layer--) {
+          const glowRadius = RADIUS + layer * 5;
+          const alpha = Math.floor(55 / layer) / 255;
+          draw.beginPath();
+          draw.arc(x, y, glowRadius, 0, Math.PI * 2);
+          draw.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          draw.fill();
+        }
+        if (peg.halo) {
+          draw.beginPath();
+          draw.arc(x, y, RADIUS + 5, 0, Math.PI * 2);
+          draw.strokeStyle = `rgb(${r}, ${g}, ${b})`;
+          draw.lineWidth = 1;
+          draw.stroke();
+        }
+        drawCircleWithContext(draw, x, y, RADIUS, `rgb(${r}, ${g}, ${b})`);
+        drawCircleWithContext(draw, x, y, Math.floor(RADIUS / 2) + 1, '#ffffff');
+      }
+    }
+  }
+
+  function drawCircleWithContext(draw, x, y, radius, fill) {
+    draw.beginPath();
+    draw.arc(x, y, radius, 0, Math.PI * 2);
+    draw.fillStyle = fill;
+    draw.fill();
+  }
+
+  function drawButton(rect, color, label, textX, textY, selected = false) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 4);
+    ctx.fill();
+    if (selected) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 4);
+      ctx.stroke();
+    }
+    if (label) {
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'top';
+      ctx.fillText(label, textX, textY);
+    }
+  }
+
+  function render() {
+    ctx.fillStyle = '#0a0a0e';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    drawBoard(ctx);
+
+    ctx.fillStyle = '#101016';
+    ctx.fillRect(BOARD_WIDTH, 0, TERMINAL_WIDTH, HEIGHT);
+    ctx.fillStyle = '#23232d';
+    ctx.fillRect(BOARD_WIDTH - 1, 0, 2, HEIGHT);
+    ctx.fillRect(0, BOARD_HEIGHT, BOARD_WIDTH, 1);
+
+    for (const rect of colorButtons) {
+      drawButton(rect, `rgb(${COLORS[rect.name].join(',')})`, '', 0, 0, rect.name === currentColorName);
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillStyle = 'rgb(180, 180, 190)';
+      ctx.textBaseline = 'top';
+      ctx.fillText(rect.name, rect.x, rect.y - 14);
+    }
+    drawButton(buttons.blink, blinkingMode ? 'rgb(0, 180, 100)' : 'rgb(45, 45, 55)', 'Blink', buttons.blink.x + 10, buttons.blink.y + 5);
+    drawButton(buttons.halo, haloMode ? 'rgb(0, 130, 230)' : 'rgb(45, 45, 55)', 'Circle', buttons.halo.x + 9, buttons.halo.y + 5);
+    drawButton(buttons.erase, 'rgb(150, 40, 40)', 'ERASE ALL', buttons.erase.x + 22, buttons.erase.y + 5);
+    drawButton(buttons.jpg, 'rgb(100, 60, 180)', 'SAVE JPG', buttons.jpg.x + 18, buttons.jpg.y + 5);
+    drawButton(buttons.gif, 'rgb(200, 110, 40)', 'SAVE GIF', buttons.gif.x + 18, buttons.gif.y + 5);
+  }
+
+  function pointFromEvent(event) {
+    const bounds = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - bounds.left) * WIDTH / bounds.width,
+      y: (event.clientY - bounds.top) * HEIGHT / bounds.height
+    };
+  }
+
+  function refreshGeneratedCode() {
+    // Mirrors the source app's design script state; it is not displayed in the original UI.
+    const lines = [`# --- Lumaboard Design (${ROWS}x${COLS}) ---`, 'lumaboard_design = {'];
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const peg = grid[row][col];
+        if (peg) lines.push(`    (${row}, ${col}): ('${peg.name}', Blink=${peg.blink}, Halo=${peg.halo}),`);
+      }
+    }
+    lines.push('}');
+    generatedCodeLines = lines;
+  }
+
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+  canvas.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    const { x, y } = pointFromEvent(event);
+    if (y < BOARD_HEIGHT && x < BOARD_WIDTH) {
+      const col = Math.floor(x / SPACING);
+      const row = Math.floor(y / SPACING);
+      if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+        if (event.button === 0) {
+          grid[row][col] = {
+            name: currentColorName,
+            rgb: COLORS[currentColorName],
+            blink: blinkingMode,
+            halo: haloMode
+          };
+        } else if (event.button === 2) {
+          grid[row][col] = null;
+        }
+        refreshGeneratedCode();
+      }
+    } else if (y >= BOARD_HEIGHT) {
+      for (const rect of colorButtons) {
+        if (hit(rect, x, y)) currentColorName = rect.name;
+      }
+      if (hit(buttons.blink, x, y)) blinkingMode = !blinkingMode;
+      else if (hit(buttons.halo, x, y)) haloMode = !haloMode;
+      else if (hit(buttons.erase, x, y)) {
+        for (const row of grid) row.fill(null);
+        refreshGeneratedCode();
+      } else if (hit(buttons.jpg, x, y)) saveJpg();
+      else if (hit(buttons.gif, x, y)) startGifCapture();
+    }
+    render();
+  });
+
+  function timestamp() {
+    const d = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function makeBoardCanvas(blinkOverride = null) {
+    const board = document.createElement('canvas');
+    board.width = BOARD_WIDTH;
+    board.height = BOARD_HEIGHT;
+    drawBoard(board.getContext('2d', { alpha: false }), blinkOverride);
+    return board;
+  }
+
+  function saveJpg() {
+    makeBoardCanvas().toBlob(blob => {
+      if (blob) downloadBlob(blob, `lumaboard_design_${timestamp()}.jpg`);
+    }, 'image/jpeg', 0.92);
+  }
+
+  function startGifCapture() {
+    if (captureActive) return;
+    captureActive = true;
+    captureStarted = performance.now();
+    captureLastFrame = captureStarted;
+    captureFrames = [];
+    console.info('Recording GIF for 3 seconds...');
+  }
+
+  function rgb332(r, g, b) {
+    return (r & 0xe0) | ((g & 0xe0) >> 3) | (b >> 6);
+  }
+
+  function lzwEncode(indices) {
+    const clearCode = 256;
+    const endCode = 257;
+    let codeSize = 9;
+    let nextCode = 258;
+    let dictionary = new Map();
+    const output = [];
+    let accumulator = 0;
+    let bitCount = 0;
+    const emit = code => {
+      accumulator |= code << bitCount;
+      bitCount += codeSize;
+      while (bitCount >= 8) {
+        output.push(accumulator & 255);
+        accumulator >>>= 8;
+        bitCount -= 8;
+      }
+    };
+    const reset = () => {
+      dictionary = new Map();
+      codeSize = 9;
+      nextCode = 258;
+    };
+
+    emit(clearCode);
+    if (indices.length) {
+      let prefix = indices[0];
+      for (let i = 1; i < indices.length; i++) {
+        const value = indices[i];
+        const key = (prefix << 8) | value;
+        const found = dictionary.get(key);
+        if (found !== undefined) {
+          prefix = found;
+          continue;
+        }
+        emit(prefix);
+        if (nextCode < 4096) {
+          dictionary.set(key, nextCode++);
+          if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+        } else {
+          emit(clearCode);
+          reset();
+        }
+        prefix = value;
+      }
+      emit(prefix);
+    }
+    emit(endCode);
+    if (bitCount > 0) output.push(accumulator & 255);
+    return output;
+  }
+
+  function encodeGif(frames) {
+    const bytes = [];
+    const ascii = text => { for (let i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i)); };
+    const word = value => { bytes.push(value & 255, (value >> 8) & 255); };
+
+    ascii('GIF89a');
+    word(BOARD_WIDTH);
+    word(BOARD_HEIGHT);
+    bytes.push(0xf7, 0, 0);
+    for (let index = 0; index < 256; index++) {
+      const r = (index >> 5) & 7;
+      const g = (index >> 2) & 7;
+      const b = index & 3;
+      bytes.push(Math.round(r * 255 / 7), Math.round(g * 255 / 7), Math.round(b * 255 / 3));
+    }
+    bytes.push(0x21, 0xff, 0x0b);
+    ascii('NETSCAPE2.0');
+    bytes.push(3, 1, 0, 0, 0);
+
+    const parts = [new Uint8Array(bytes)];
+    for (let frameIndex = 0; frameIndex < frames.length; frameIndex++) {
+      const compressed = Uint8Array.from(lzwEncode(frames[frameIndex]));
+      const frameHeader = new Uint8Array([
+        0x21, 0xf9, 4, 0, 7, 0, 0, 0,
+        0x2c, 0, 0, 0, 0,
+        BOARD_WIDTH & 255, BOARD_WIDTH >> 8,
+        BOARD_HEIGHT & 255, BOARD_HEIGHT >> 8,
+        0, 8
+      ]);
+      const blockData = new Uint8Array(compressed.length + Math.ceil(compressed.length / 255) + 1);
+      let source = 0;
+      let target = 0;
+      while (source < compressed.length) {
+        const count = Math.min(255, compressed.length - source);
+        blockData[target++] = count;
+        blockData.set(compressed.subarray(source, source + count), target);
+        source += count;
+        target += count;
+      }
+      blockData[target] = 0;
+      parts.push(frameHeader, blockData);
+      frames[frameIndex] = null;
+    }
+    parts.push(Uint8Array.of(0x3b));
+    return new Blob(parts, { type: 'image/gif' });
+  }
+
+  function captureGifFrame() {
+    const image = makeBoardCanvas().getContext('2d').getImageData(0, 0, BOARD_WIDTH, BOARD_HEIGHT).data;
+    const indices = new Uint8Array(BOARD_WIDTH * BOARD_HEIGHT);
+    for (let source = 0, target = 0; target < indices.length; source += 4, target++) {
+      indices[target] = rgb332(image[source], image[source + 1], image[source + 2]);
+    }
+    captureFrames.push(indices);
+  }
+
+  function animationFrame(now) {
+    if (now - lastBlinkToggle > 350) {
+      blinkVisible = !blinkVisible;
+      lastBlinkToggle = now;
+      render();
+    }
+    if (captureActive) {
+      if (now - captureLastFrame >= 1000 / 15) {
+        captureGifFrame();
+        captureLastFrame = now;
+      }
+      if (now - captureStarted >= 3000) {
+        captureActive = false;
+        const frames = captureFrames;
+        captureFrames = [];
+        if (frames.length) {
+          downloadBlob(encodeGif(frames), `lumaboard_animation_${timestamp()}.gif`);
+          console.info(`Saved GIF with ${frames.length} frames.`);
+        }
+      }
+    }
+    requestAnimationFrame(animationFrame);
+  }
+
+  refreshGeneratedCode();
+  render();
+  requestAnimationFrame(animationFrame);
+})();
+</script>
+</body>
+</html>
